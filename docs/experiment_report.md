@@ -57,24 +57,27 @@
 
 | 后端 | 精度 | FPS | 单帧耗时 | 相对 PyTorch 加速比 |
 |---|---|---|---|---|
-| PyTorch FP32 (.pt) | FP32 | | | 1× |
-| ONNX Runtime | FP32 | | | |
-| TensorRT FP16 | FP16 | | | |
-| TensorRT INT8 | INT8 | | | |
+| PyTorch FP32 (.pt) | FP32 | 97.4 | 10.27 ms | 1.00× |
+| ONNX Runtime FP32 (CUDA) | FP32 | 77.5 | 12.90 ms | 0.80× |
+| TensorRT FP16 | FP16 | 271.4 | 3.69 ms | 2.79× |
+| TensorRT INT8 | INT8 | 365.7 | 2.73 ms | 3.76× |
 
 说明：FPS 为纯推理耗时（不含前后处理），测试 100 次取均值（deploy/benchmark_compare.py，结果自动写入 docs/benchmark.md）。
+结论：TensorRT INT8 相对 PyTorch 端到端提速 3.76 倍、相对 ONNX Runtime 提速 4.7 倍，是边缘部署的最佳选择。
 
 ## 6. 轻量化实验
 
-| 方案 | mAP50 | mAP50-95 | 参数量 | 体积 |
-|---|---|---|---|---|
-| yolov8s baseline | | | | |
-| yolov8n（对比） | | | | |
-| INT8 量化 | | | | |
+| 方案 | mAP50 | mAP50-95 | 体积 |
+|---|---|---|---|
+| yolov8s baseline (.pt) | 0.768 | 0.443 | 21.5 MB |
+| TensorRT INT8 (.engine) | 0.739 | 0.416 | 13.2 MB |
+| yolov8n 选型对比 | 待做（1 月） | | |
 
-## 7. 踩坑记录（面试加分项，随手记）
+结论：INT8 量化以 0.029 mAP50（相对 3.8%）的精度损失，换来 3.76× 加速与 40% 体积缩减，性价比极高。
 
-- 环境：
-- 数据：
-- 训练：
-- 部署：
+## 7. 踩坑记录（面试加分项）
+
+- 环境：TensorRT 11.5 移除了 EXPLICIT_BATCH/FP16/INT8 标志与校准器 API（精度控制整体重做），降级 TRT 10.16 解决；onnxruntime-gpu 1.32 需 CUDA 13，与 torch cu124（CUDA 12.4）不兼容，改用 1.26.0
+- 数据：hf-mirror 5399 个小文件被限流 429，自动重试约 1.7 小时下完；NEU-DET 官方版为灰度 .bmp + VOC 标注
+- 训练：Windows DataLoader 多进程（workers）是高频坑；Arial.ttf 联网下载失败会直接中止训练，提前放本地解决；ultralytics 遥测需关闭
+- 部署：TRT 校准器 get_batch 必须返回**设备指针**（主机指针导致 executeV2 崩溃）；`execute_v3` 在 TRT 10.16 更名为 `execute_async_v3`；ORT QDQ 静态量化在本模型上 mAP 归零（检测头量化敏感），最终采用 TRT INT8 校准方案

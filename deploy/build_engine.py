@@ -2,15 +2,9 @@
 """TensorRT engine 构建（FP32 / FP16 / INT8）+ 吞吐测速。
 
 用法:
-    # FP16
     python deploy/build_engine.py --onnx best.onnx --out best_fp16.engine --fp16
-    # INT8（需要校准图，取训练集子集即可）
-    python deploy/build_engine.py --onnx best.onnx --out best_int8.engine --int8 \
-        --calib-dir D:/datasets/NEU-DET-YOLO/images/train --calib-size 300
-    # 只测速
-    python deploy/build_engine.py --onnx best.onnx --benchmark-only
-
-依赖: pip install tensorrt (NVIDIA 驱动需 >= 550); 本脚本用 torch 做显存缓冲，无需 pycuda。
+    python deploy/build_engine.py --onnx best.onnx --out best_int8.engine --int8 --calib-dir D:/datasets/NEU-DET/images/train
+    python deploy/build_engine.py --benchmark-only --out best_fp16.engine
 """
 import argparse
 import time
@@ -54,8 +48,10 @@ class EntropyCalibrator(trt.IInt8EntropyCalibrator2):
         self.size = size
         self.idx = 0
         self.cache = None
-        # 注意: ultralytics 输入是 RGB、CHW、/255 归一化
-        self.batch = np.zeros((1, 3, size, size), dtype=np.float32)
+        # ultralytics 输入是 RGB、CHW、/255 归一化
+        self.host_batch = np.zeros((1, 3, size, size), dtype=np.float32)
+        # 关键: get_batch 必须返回【设备指针】，用 torch 在显存上分配
+        self.dev_batch = torch.zeros((1, 3, size, size), device="cuda", dtype=torch.float32)
 
     def get_batch_size(self):
         return 1
@@ -67,9 +63,10 @@ class EntropyCalibrator(trt.IInt8EntropyCalibrator2):
         img = letterbox(img, self.size)                     # HxWx3 BGR
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)          # RGB
         img = img.astype(np.float32) / 255.0
-        self.batch[0] = img.transpose(2, 0, 1)              # CHW
+        self.host_batch[0] = img.transpose(2, 0, 1)         # CHW
+        self.dev_batch.copy_(torch.from_numpy(self.host_batch))
         self.idx += 1
-        return [int(self.batch.ctypes.data)]
+        return [int(self.dev_batch.data_ptr())]
 
     def read_calibration_cache(self):
         return self.cache
@@ -79,11 +76,11 @@ class EntropyCalibrator(trt.IInt8EntropyCalibrator2):
 
 
 # ---------- 构建 ----------
-def build_engine(onnx_path, out_path, fp16=False, int8=False, calib_dir=None, calib_size=300, workspace_gb=2):
+def build_engine(onnx_path, out_path, fp16=False, int8=False,
+                 calib_dir=None, calib_size=300, workspace_gb=2):
     builder = trt.Builder(TRT_LOGGER)
     network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
     parser = trt.OnnxParser(network, TRT_LOGGER)
-
     with open(onnx_path, "rb") as f:
         if not parser.parse(f.read()):
             for i in range(parser.num_errors):
@@ -129,11 +126,11 @@ def benchmark(engine_path, iters=100, warmup=10):
     stream = torch.cuda.current_stream().cuda_stream
 
     for _ in range(warmup):
-        ctx.execute_v3(stream)
+        ctx.execute_async_v3(stream)
     torch.cuda.synchronize()
     t0 = time.perf_counter()
     for _ in range(iters):
-        ctx.execute_v3(stream)
+        ctx.execute_async_v3(stream)
     torch.cuda.synchronize()
     fps = iters / (time.perf_counter() - t0)
     print(f"{engine_path}: {fps:.1f} FPS ({1000 / fps:.2f} ms/帧, 共 {iters} 次)")
@@ -142,7 +139,7 @@ def benchmark(engine_path, iters=100, warmup=10):
 
 def main():
     ap = argparse.ArgumentParser(description="TensorRT engine 构建与测速")
-    ap.add_argument("--onnx", required=True)
+    ap.add_argument("--onnx", default=None, help="构建模式必填；benchmark-only 模式忽略")
     ap.add_argument("--out", default="best_fp16.engine")
     ap.add_argument("--fp16", action="store_true")
     ap.add_argument("--int8", action="store_true")
@@ -152,8 +149,12 @@ def main():
     args = ap.parse_args()
 
     if args.benchmark_only:
+        if not Path(args.out).exists():
+            raise SystemExit(f"找不到 engine 文件: {args.out}")
         benchmark(args.out)
     else:
+        if not args.onnx:
+            raise SystemExit("构建模式需要 --onnx")
         if args.int8 and not args.calib_dir:
             raise SystemExit("INT8 需要 --calib-dir")
         build_engine(args.onnx, args.out, fp16=args.fp16, int8=args.int8,

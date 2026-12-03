@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--onnx", default=None, help="导出的 .onnx（可选）")
     ap.add_argument("--fp16-engine", default=None)
     ap.add_argument("--int8-engine", default=None)
+    ap.add_argument("--int8-onnx", default=None, help="ORT 静态量化的 INT8 ONNX（可选）")
     args = ap.parse_args()
 
     rows = []  # (name, fps)
@@ -70,6 +71,12 @@ def main():
         print("测试 ONNX Runtime ...")
         fps, dev = bench_ort(args.onnx)
         rows.append((f"ONNX Runtime FP32 ({dev})", fps))
+        print(f"  {fps:.1f} FPS ({dev})")
+
+    if args.int8_onnx and Path(args.int8_onnx).exists():
+        print("测试 ONNX Runtime INT8 ...")
+        fps, dev = bench_ort(args.int8_onnx)
+        rows.append((f"ONNX Runtime INT8 ({dev})", fps))
         print(f"  {fps:.1f} FPS ({dev})")
 
     for name, path in (("TensorRT FP16", args.fp16_engine), ("TensorRT INT8", args.int8_engine)):

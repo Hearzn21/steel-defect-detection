@@ -9,10 +9,10 @@
 - [x] 仓库骨架 + VOC→YOLO 转换脚本 + 一键环境脚本
 - [x] YOLOv8s 训练基线（mAP50 0.768 / F1 0.731，见 docs/metrics.md）
 - [ ] 难例分析与雨雾/逆光鲁棒性实验（Albumentations）
-- [ ] 模型轻量化对比实验（n vs s 选型 / INT8 量化，精度损失 vs 速度收益）
-- [ ] ONNX 导出 + TensorRT FP16/INT8 部署
+- [x] INT8 量化：TensorRT INT8 掉点 0.029 mAP50（0.739），体积 -40%
+- [x] ONNX 导出 + TensorRT FP16/INT8 部署（FP16 2.79× / INT8 3.76×，见 docs/benchmark.md）
 - [ ] 视频流推理 demo（FFmpeg/OpenCV）
-- [ ] 实验报告与踩坑记录（docs/experiment_report.md）
+- [x] 实验报告与踩坑记录（docs/experiment_report.md）
 
 ## 目录结构
 
@@ -50,7 +50,7 @@ yolo val model=runs/detect/baseline/weights/best.pt data=D:/datasets/NEU-DET-YOL
 # 4. ONNX 导出 + TensorRT FP16 / INT8 + 后端横向对比
 .venv\Scripts\python.exe deploy/export_onnx.py --weights runs/detect/baseline/weights/best.pt
 .venv\Scripts\python.exe deploy/build_engine.py --onnx runs/detect/baseline/weights/best.onnx --fp16
-.venv\Scripts\python.exe deploy/build_engine.py --onnx runs/detect/baseline/weights/best.onnx --int8 --calib-dir D:/datasets/NEU-DET-YOLO/images/train
+.venv\Scripts\python.exe deploy/build_engine.py --onnx runs/detect/baseline/weights/best.onnx --int8 --calib-dir D:/datasets/NEU-DET/images/train
 .venv\Scripts\python.exe deploy/benchmark_compare.py --weights runs/detect/baseline/weights/best.pt --onnx runs/detect/baseline/weights/best.onnx --fp16-engine best_fp16.engine --int8-engine best_int8.engine
 
 # 5. 视频推理 demo（0 = 摄像头，或传视频路径）
