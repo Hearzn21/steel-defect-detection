@@ -51,8 +51,8 @@ def main():
     ]
     print("\n".join(md_lines))
 
-    # 复制关键图表到 docs/
-    docs = run.parent.parent.parent / "docs"  # runs/detect/<name> -> 仓库根/docs
+    # 复制关键图表到仓库根 docs/（训练脚本从仓库根运行，docs 固定为 CWD/docs）
+    docs = Path.cwd() / "docs"
     docs.mkdir(exist_ok=True)
     for name in ("results.png", "confusion_matrix.png", "PR_curve.png", "val_batch0_pred.jpg"):
         src = run / name

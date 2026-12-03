@@ -7,7 +7,7 @@
 ## Roadmap
 
 - [x] 仓库骨架 + VOC→YOLO 转换脚本 + 一键环境脚本
-- [ ] YOLOv8s 训练基线（mAP / Precision / Recall / F1 报告）
+- [x] YOLOv8s 训练基线（mAP50 0.768 / F1 0.731，见 docs/metrics.md）
 - [ ] 难例分析与雨雾/逆光鲁棒性实验（Albumentations）
 - [ ] 模型轻量化对比实验（n vs s 选型 / INT8 量化，精度损失 vs 速度收益）
 - [ ] ONNX 导出 + TensorRT FP16/INT8 部署

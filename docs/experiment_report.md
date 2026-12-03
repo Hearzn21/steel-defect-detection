@@ -16,12 +16,31 @@
 | 硬件 | RTX 3060 Laptop 6GB |
 | 输入尺寸 | 640×640 |
 | batch / epochs | 8 / 100 |
-| 优化器/学习率 | 默认 SGD / auto（待填实际值） |
-| 训练时长 | （待填） |
+| 优化器/学习率 | AdamW / lr=0.001（auto 策略） |
+| 训练时长 | 1.16 小时（100 epochs，显存峰值 2.83G） |
 
-## 3. 检测指标（baseline）
+## 3. 检测指标（baseline，epoch 97 最优）
 
-（运行 `tools/summary_metrics.py` 后自动生成，粘贴 docs/metrics.md 内容）
+| 指标 | 数值 |
+| --- | --- |
+| mAP50 | 0.768 |
+| mAP50-95 | 0.443 |
+| Precision | 0.729 |
+| Recall | 0.732 |
+| F1 | 0.731 |
+
+分项指标（best.pt 验证）：
+
+| 类别 | mAP50 | mAP50-95 |
+| --- | --- | --- |
+| scratches 划痕 | 0.936 | 0.551 |
+| patches 斑块 | 0.902 | 0.619 |
+| pitted_surface 点蚀 | 0.879 | 0.568 |
+| inclusion 夹杂 | 0.818 | 0.430 |
+| rolled-in_scale 氧化铁皮 | 0.566 | 0.260 |
+| crazing 裂纹 | 0.504 | 0.228 |
+
+短板分析：crazing（裂纹）与 rolled-in_scale（氧化铁皮）低于 0.6，二者纹理细密、与背景对比度低，是典型难例——后续用 CLAHE 增强 + 难例回流针对性优化（面试可讲点）。
 
 ## 4. 鲁棒性实验：雨雾/逆光模拟
 
