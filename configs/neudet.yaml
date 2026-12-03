@@ -1,0 +1,13 @@
+# NEU-DET 数据配置模板
+# 推荐直接用 tools/xml2yolo.py 生成的 data.yaml（路径已自动写死）；
+# 本文件作为仓库内模板留存，把 path 改成你的实际路径后也可直接用。
+path: D:/datasets/NEU-DET-YOLO   # TODO: 改成你的实际路径
+train: images/train
+val: images/val
+names:
+  0: crazing          # 裂纹
+  1: inclusion        # 夹杂
+  2: patches          # 斑块
+  3: pitted_surface   # 点蚀
+  4: rolled-in_scale  # 氧化铁皮
+  5: scratches        # 划痕

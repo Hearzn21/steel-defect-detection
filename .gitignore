@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 训练产物与模型权重（大文件不进 git，README 里放下载链接/说明）
+runs/
+*.pt
+*.onnx
+*.engine
+*.pth
+
+# 数据集（大文件不进 git）
+datasets/
+*.zip
+
+# 系统
+.DS_Store
+Thumbs.db
