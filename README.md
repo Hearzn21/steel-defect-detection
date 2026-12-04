@@ -20,8 +20,9 @@
 
 - [x] 仓库骨架 + VOC→YOLO 转换脚本 + 一键环境脚本
 - [x] YOLOv8s 训练基线（mAP50 0.768 / F1 0.731，见 docs/metrics.md）
-- [ ] 难例分析与雨雾/逆光鲁棒性实验（Albumentations）
+- [x] 难例分析与雨雾/逆光鲁棒性实验（hard val 掉点 -0.44 mAP50，见 docs/experiment_report.md §4）
 - [x] INT8 量化：TensorRT INT8 掉点 0.029 mAP50（0.739），体积 -40%
+- [x] 模型选型：yolov8n 参数量 -72% 精度持平（mAP50 0.776）
 - [x] ONNX 导出 + TensorRT FP16/INT8 部署（FP16 2.79× / INT8 3.76×，见 docs/benchmark.md）
 - [ ] 视频流推理 demo（FFmpeg/OpenCV）
 - [x] 实验报告与踩坑记录（docs/experiment_report.md）

@@ -23,6 +23,7 @@ def load_best_row(results_csv: Path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True, help="ultralytics 训练输出目录，如 runs/detect/baseline")
+    ap.add_argument("--label", default="metrics", help="输出文件名 docs/<label>.md，图表仅在默认值时复制")
     args = ap.parse_args()
     run = Path(args.run)
     results_csv = run / "results.csv"
@@ -54,13 +55,15 @@ def main():
     # 复制关键图表到仓库根 docs/（训练脚本从仓库根运行，docs 固定为 CWD/docs）
     docs = Path.cwd() / "docs"
     docs.mkdir(exist_ok=True)
-    for name in ("results.png", "confusion_matrix.png", "PR_curve.png", "val_batch0_pred.jpg"):
-        src = run / name
-        if src.exists():
-            shutil.copy(src, docs / name)
-            print(f"已复制图表: docs/{name}")
-    (docs / "metrics.md").write_text("\n".join(md_lines), encoding="utf-8")
-    print(f"指标已写入: docs/metrics.md")
+    if args.label == "metrics":
+        for name in ("results.png", "confusion_matrix.png", "PR_curve.png", "val_batch0_pred.jpg"):
+            src = run / name
+            if src.exists():
+                shutil.copy(src, docs / name)
+                print(f"已复制图表: docs/{name}")
+    out_file = docs / f"{args.label}.md"
+    out_file.write_text("\n".join(md_lines), encoding="utf-8")
+    print(f"指标已写入: {out_file}")
 
 
 if __name__ == "__main__":

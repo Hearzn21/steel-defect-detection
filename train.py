@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--name", default="baseline", help="runs/detect/<name>")
+    ap.add_argument("--metrics-label", default="metrics", help="指标输出文件名 docs/<label>.md")
     ap.add_argument("--resume", action="store_true", help="从上次中断处续训（自动找 last.pt）")
     args = ap.parse_args()
 
@@ -62,7 +63,8 @@ def main():
     print(f"\n===== 训练完成 =====\n输出目录: {run_dir}\n最优模型: {best}")
     print("下一步: 把下面「指标摘要」截图保存（招聘会用），并运行:")
     print(f"  .venv\\Scripts\\python.exe tools/summary_metrics.py --run {run_dir}")
-    subprocess.run([sys.executable, "tools/summary_metrics.py", "--run", str(run_dir)])
+    subprocess.run([sys.executable, "tools/summary_metrics.py", "--run", str(run_dir),
+                    "--label", args.metrics_label])
 
 
 if __name__ == "__main__":
