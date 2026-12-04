@@ -20,6 +20,7 @@
 
 - [x] 仓库骨架 + VOC→YOLO 转换脚本 + 一键环境脚本
 - [x] YOLOv8s 训练基线（mAP50 0.768 / F1 0.731，见 docs/metrics.md）
+- [x] 难例挖掘 + Labelme 人工标注（30 张）+ 标注质检 + 回流重训闭环（见实验报告 §8）
 - [x] 难例分析与雨雾/逆光鲁棒性实验（hard val 掉点 -0.44 mAP50，见 docs/experiment_report.md §4）
 - [x] INT8 量化：TensorRT INT8 掉点 0.029 mAP50（0.739），体积 -40%
 - [x] 模型选型：yolov8n 参数量 -72% 精度持平（mAP50 0.776）
