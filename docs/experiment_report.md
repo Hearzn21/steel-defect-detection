@@ -82,3 +82,4 @@
 - 数据：hf-mirror 5399 个小文件被限流 429，自动重试约 1.7 小时下完；NEU-DET 官方版为灰度 .bmp + VOC 标注
 - 训练：Windows DataLoader 多进程（workers）是高频坑；Arial.ttf 联网下载失败会直接中止训练，提前放本地解决；ultralytics 遥测需关闭
 - 部署：TRT 校准器 get_batch 必须返回**设备指针**（主机指针导致 executeV2 崩溃）；`execute_v3` 在 TRT 10.16 更名为 `execute_async_v3`；ORT QDQ 静态量化在本模型上 mAP 归零（检测头量化敏感），最终采用 TRT INT8 校准方案
+- C++ 端侧：输出张量 (1,C,A) 按 `c*anchors+a` 寻址（按列读会乱码）；上采样用最近邻会掉 0.2 分（0.87→0.66），必须双线性；CUDA EP 依赖 cublas/cudnn 等运行库同目录。C++ 与 Python 检测结果交叉验证一致（cpp_infer/）

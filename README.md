@@ -24,7 +24,8 @@
 - [x] INT8 量化：TensorRT INT8 掉点 0.029 mAP50（0.739），体积 -40%
 - [x] 模型选型：yolov8n 参数量 -72% 精度持平（mAP50 0.776）
 - [x] ONNX 导出 + TensorRT FP16/INT8 部署（FP16 2.79× / INT8 3.76×，见 docs/benchmark.md）
-- [ ] 视频流推理 demo（FFmpeg/OpenCV）
+- [x] C++ ONNX Runtime 推理 demo（cpp_infer/，CUDA EP 83 FPS，与 Python 管线交叉验证一致）
+- [x] demo 视频与 gif（assets/demo.*）
 - [x] 实验报告与踩坑记录（docs/experiment_report.md）
 
 ## 目录结构

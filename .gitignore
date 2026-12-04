@@ -15,6 +15,13 @@ runs/
 datasets/
 *.zip
 
+# C++ 构建产物
+cpp_infer/*.exe
+cpp_infer/*.obj
+cpp_infer/*.dll
+cpp_infer/ort/
+cpp_infer/*.nupkg
+
 # 系统
 .DS_Store
 Thumbs.db
