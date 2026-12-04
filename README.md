@@ -1,8 +1,20 @@
 # steel-defect-detection
 
-基于 YOLOv8 的钢材表面缺陷检测与 TensorRT 边缘部署项目（**进行中**）。
+基于 YOLOv8 的钢材表面缺陷检测与 TensorRT 边缘部署项目（进行中）。
 
+> 仓库：https://github.com/Hearzn21/steel-defect-detection
 > 数据集：[NEU-DET](http://faculty.neu.edu.cn/songkechen/zh_CN/zdylm/263270/list/index.htm)（东北大学公开数据集，1800 张 200×200 灰度图，6 类缺陷）。
+
+## 结果速览
+
+| 指标 | 数值 |
+| --- | --- |
+| mAP50（yolov8s baseline） | **0.768** |
+| F1 | 0.731 |
+| TensorRT FP16 加速比 | **2.79×**（271.4 FPS） |
+| TensorRT INT8 加速比 | **3.76×**（365.7 FPS，mAP50 0.739） |
+
+![demo](assets/demo.gif)
 
 ## Roadmap
 
