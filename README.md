@@ -28,6 +28,9 @@
 - [x] C++ ONNX Runtime 推理 demo（cpp_infer/，CUDA EP 83 FPS，与 Python 管线交叉验证一致）
 - [x] demo 视频与 gif（assets/demo.*）
 - [x] 实验报告与踩坑记录（docs/experiment_report.md）
+- [ ] 雨雾/逆光增强训练闭环（进行中）
+- [ ] 难例回流规模效应实验（30/100/300 张分档，进行中）
+- [ ] 真实钢厂产线视频 demo（素材已下载，进行中）
 
 ## 目录结构
 
