@@ -13,6 +13,7 @@
 | F1 | 0.731 |
 | TensorRT FP16 加速比 | **2.79×**（271.4 FPS） |
 | TensorRT INT8 加速比 | **3.76×**（365.7 FPS，mAP50 0.739） |
+| 雨雾增强训练后退化场景 mAP50 | **0.641**（基线 0.328，+31 点，正常场景无损） |
 
 ![demo](assets/demo.gif)
 
@@ -28,7 +29,7 @@
 - [x] C++ ONNX Runtime 推理 demo（cpp_infer/，CUDA EP 83 FPS，与 Python 管线交叉验证一致）
 - [x] demo 视频与 gif（assets/demo.*）
 - [x] 实验报告与踩坑记录（docs/experiment_report.md）
-- [ ] 雨雾/逆光增强训练闭环（进行中）
+- [ ] 雨雾/逆光增强训练闭环（✅ 完成：退化场景 mAP50 0.328→0.641，见报告 §4.1）
 - [ ] 难例回流规模效应实验（30/100/300 张分档，进行中）
 - [ ] 真实钢厂产线视频 demo（素材已下载，进行中）
 
