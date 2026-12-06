@@ -1,0 +1,14 @@
+# 核心依赖（Python 3.10~3.12, Windows）
+# 安装: pip install -r requirements.txt
+ultralytics
+torch>=2.5
+torchvision
+tensorrt>=10
+onnx
+onnxruntime-gpu==1.26.0  # CUDA12; 1.32+ 需 CUDA13
+opencv-python
+albumentations
+labelme
+huggingface_hub
+imageio
+
