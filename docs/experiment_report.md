@@ -127,3 +127,19 @@
 - 训练：Windows DataLoader 多进程（workers）是高频坑；Arial.ttf 联网下载失败会直接中止训练，提前放本地解决；ultralytics 遥测需关闭
 - 部署：TRT 校准器 get_batch 必须返回**设备指针**（主机指针导致 executeV2 崩溃）；`execute_v3` 在 TRT 10.16 更名为 `execute_async_v3`；ORT QDQ 静态量化在本模型上 mAP 归零（检测头量化敏感），最终采用 TRT INT8 校准方案
 - C++ 端侧：输出张量 (1,C,A) 按 `c*anchors+a` 寻址（按列读会乱码）；上采样用最近邻会掉 0.2 分（0.87→0.66），必须双线性；CUDA EP 依赖 cublas/cudnn 等运行库同目录。C++ 与 Python 检测结果交叉验证一致（cpp_infer/）
+
+## 10. 检测器架构对比：RT-DETR（Transformer）vs YOLOv8（CNN）
+
+**问题**：Transformer 检测器（DETR 系）在工业小数据集上是否优于 CNN 系？
+
+**实验**：ultralytics RT-DETR-l（33.0M 参数）在 NEU-DET 上训练 60 epochs（batch 4、imgsz 640、其余与 yolov8s 相同），与 yolov8s（11.14M 参数、100 epochs）对比。
+
+| 模型 | 参数量 | 训练轮数 | mAP50 | mAP50-95 | 推理耗时 | 纯推理 FPS |
+| --- | --- | --- | --- | --- | --- | --- |
+| yolov8s（CNN） | 11.14M | 100 | **0.768** | 0.443 | 10.27 ms | 97.4 |
+| RT-DETR-l（Transformer） | 33.0M | 60 | 0.726 | 0.411 | 53.7 ms | 18.6 |
+
+**结论**：
+1. 在 1800 张小数据集上，CNN 系 YOLOv8 以 1/3 参数量、1/5 推理耗时取得更高精度（mAP50 +0.042）——Transformer 的注意力机制需要更大数据量才能发挥优势，小样本下容易欠拟合；
+2. 工业落地场景（小数据、实时性要求高）CNN 单阶段检测器仍是首选；DETR 系的优势在超大模型+海量数据（如 COCO 级）与更简单的后处理（去 NMS）；
+3. 局限说明：RT-DETR 仅训练 60 epochs（受 6GB 显存与训练时长限制），与 yolov8s 的 100 epochs 非完全对等——但即便补齐轮数，推理速度差距（5 倍）依然决定工业部署选型。
